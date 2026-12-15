@@ -25,13 +25,14 @@ The small-count Lean proof uses direct inequalities on ordered cuts. The density
 
 ## Reproduce the results
 
-Install Git, elan, Python 3.9 or newer and a TeX distribution with pdfLaTeX and the article packages in main.tex. Use a C++17 compiler for the full search replay. Initial builds require network access. Run from the project root.
+Install Git, elan, Python 3.9 or newer and a TeX distribution with pdfLaTeX and the article packages in main.tex. Use a C++17 compiler for the cross-check and full search replay. Initial builds require network access. Run from the project root.
 
 | Command | Coverage |
 | --- | --- |
 | `bash scripts/verify.sh` | Lean 4.29.0 builds and axiom checks for both packages, finite Python tests, saved diagonal witnesses, enumeration totals and an isolated compile of the TeX ZIP |
 | `bash scripts/verify.sh --core` | Same checks except the Mathlib density package |
 | `bash scripts/verify-density.sh` | Density proof and its axiom audit alone |
+| `bash scripts/crosscheck.sh` | After the core build, compare C++ hare, tortoise and binary hare cut counts against direct forward simulations on 39,502 targets through length seven |
 | `bash scripts/replay-diagonal.sh` | Recompile the C++ searches, rerun all eight alphabet sizes and all middle blocks through length twelve, then compare with the saved files |
 | `python3 scripts/preprint.py` | Regenerate the PDF and source ZIP after editing the manuscript and metadata |
 
