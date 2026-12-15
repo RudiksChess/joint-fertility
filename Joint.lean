@@ -81,11 +81,10 @@ theorem uniform_end {c : Word} (hw : Uniform 2 (u ++ v ++ c))
 local notation "H" => score hare
 local notation "T" => score tortoise
 
-/-- A determina el segundo conteo, mientras B multiplica el primero por p. -/
-theorem finish {a b p : Nat} (hu : Pack u 1 m) (hv : Pack v m n)
-    (h : 1 ≤ m) (h1 : D H u = a) (h2 : D T u = b) (ht : Tight v p) :
-    Realizes (a*p) b := by
-  have g := hv.order ht.ne
+/-- La última pieza completa las multiplicidades sin alterar el producto. -/
+theorem lift_block (hu : Pack u 1 m) (hv : Pack v m n) (h : 1 ≤ m) (ne : v ≠ []) :
+    Realizes (D H u * D H v) (D T u * T v) := by
+  have g := hv.order ne
   have hpack := hu.cat hv h (by omega)
   obtain ⟨c,f,hc,hl,he⟩ := filler hpack.high (by omega)
     (fun hz => Nat.not_succ_le_zero _ (hpack.low _ hz)) hpack.bound
@@ -95,20 +94,27 @@ theorem finish {a b p : Nat} (hu : Pack u 1 m) (hv : Pack v m n)
     ⟨(hu.mark hv h (by omega)).high,below_mono hl (by omega)⟩
   refine ⟨q ++ [n+1,n+1],by simp,
     uniform_end he (below_append.mpr ⟨hpack.high,hl⟩),?_,?_⟩
-  · have e : H (q ++ [n+1,n+1]) = a*p := by
+  · have e : H (q ++ [n+1,n+1]) = D H u * D H v := by
       calc
         _ = forest H 2 q := hare_root 2 hq
-        _ = a*p := by
+        _ = D H u * D H v := by
           unfold q
-          rw [outerH hu' hv.high hl ht.ne hc.ne,h1,ht.two,hc.one,Nat.mul_one]
+          rw [outerH hu' hv.high hl ne hc.ne,hc.one,Nat.mul_one]
     exact e ▸ as_function hare _
-  · have e : T (q ++ [n+1,n+1]) = b := by
+  · have e : T (q ++ [n+1,n+1]) = D T u * T v := by
       calc
         _ = forest T 1 q := tortoise_root 1 hq
-        _ = b := by
+        _ = D T u * T v := by
           unfold q
-          rw [outerT hu' hv.high hl hc.ne, h2, ht.one, hc.one, Nat.mul_one,Nat.mul_one]
+          rw [outerT hu' hv.high hl hc.ne, hc.one, Nat.mul_one]
     exact e ▸ as_function tortoise _
+
+/-- A determina el segundo conteo, mientras B multiplica el primero por p. -/
+theorem finish {a b p : Nat} (hu : Pack u 1 m) (hv : Pack v m n)
+    (h : 1 ≤ m) (h1 : D H u = a) (h2 : D T u = b) (ht : Tight v p) :
+    Realizes (a*p) b := by
+  have e := lift_block hu hv h ht.ne
+  rwa [h1,h2,ht.two,ht.one,Nat.mul_one] at e
 
 theorem composite_row (r p b : Nat) (hr : 2 ≤ r) (hp : 2 ≤ p) (hb : r+4 ≤ b) :
     Realizes (r*p) b := by

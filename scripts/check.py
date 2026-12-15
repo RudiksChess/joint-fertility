@@ -1,4 +1,4 @@
-"""Independent finite checks. Run after lake update to obtain the pinned dependency."""
+"""Independent finite checks. Run after lake build to obtain the pinned dependency."""
 import sys
 from pathlib import Path
 from collections import Counter
