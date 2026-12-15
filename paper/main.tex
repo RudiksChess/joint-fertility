@@ -41,10 +41,10 @@ the same word, requiring each letter to appear exactly twice.
 For $r,p\ge2$ we realize $(rp,b)$ for every $b\ge r+4$. We also realize
 $(2p,4)$ for every $p\ge2$. Consequently every positive integer pair
 is attainable after scaling by four, every composite integer occurs
-on the diagonal, and the joint spectrum has density one in squares.
+on the diagonal, and the joint spectrum has density one in positive integer squares.
 We prove that four is the least universal positive integer scale by
-comparing ascents and descents. The construction and its scaling
-and diagonal consequences are formalized in Lean~4.
+comparing ascents and descents. We reduce one case of the prime diagonal problem to a shorter block.
+Lean~4 checks the construction, optimal scale and density limit.
 \end{abstract}
 
 \section{One word, two counts}
@@ -56,7 +56,7 @@ Write $P_2^+$ for the nonempty such words. We study
 \]
 Defant and Kravitz~\cite[Question 5.4]{DK} asked for the two projections.
 Zixuan He~\cite[Theorem 1]{He} proved that each projection contains all
-nonnegative integers. The later manuscript~\cite{R} treats arbitrary
+nonnegative integers. Our earlier manuscript~\cite{R} treats arbitrary
 fixed multiplicity and the coordinate axes. Here the two counts must
 be prescribed on a single target.
 
@@ -386,18 +386,73 @@ the geometric series and using unique factorization.
 First let $N$ tend to infinity and then $L$ tend to infinity.
 \end{proof}
 
-\paragraph{Open direction.}
-The construction leaves the prime rows largely unresolved.
-For which primes $\ell\ge5$ can one realize $(\ell,\ell)$?
+\section{A reduction for the prime diagonal}
+For which primes $p\ge5$ does $(p,p)$ occur? Consider the form
+$AvBvCnn$ of Lemma~\ref{outer}. Here $B,C$ are nonempty and all letters
+of $ABC$ lie below $v<n$. Call this the separated case.
+\begin{theorem}\label{middle}
+In the separated case a double-occurrence target with counts $(p,p)$,
+for $p$ prime, must have $D_H(B)=T(B)=p$. Conversely, any nonempty
+$B$ with multiplicities at most two and these counts gives a target
+in the separated case.
+\end{theorem}
+\begin{proof}
+The products in Lemma~\ref{outer} are both $p$. If $D_H(B)=1$, then
+$H(Bv)=1$ and Lemma~\ref{hbound} gives $\delta(Bv)\le0$.
+The final ascent gives $\delta(B)<0$, contrary to $T(B)>0$ and
+Lemma~\ref{tbound}. Thus $D_H(B)=p$ and $D_H(A)=H(C)=1$.
+Apply Lemmas~\ref{hbound} and~\ref{tbound} to $Av$ and $C$. Their positive
+tortoise counts are both one, so $T(B)=p$.
+Conversely, relabel $B$ in increasing rank order starting at one.
+Take $A=\epsilon$ and complete $B$ by the construction in Section~3.
+Both empty cut counts are one, proving the claim.
+\end{proof}
 
-\paragraph{Verification and tool use.}
-Lean 4.29.0 checks Theorem~\ref{rows} and Corollary~\ref{positive}
-using the declarations \code{composite\_row}, \code{low\_row}, \code{scaled},
-\code{rational\_ratio} and \code{composite\_diagonal}, in the namespace
-\code{Joint} for the maps in~\cite{R}. The lower bound and density argument are written
-proofs only. OpenAI Codex proposed the constructions and arguments,
-drafted the manuscript, searched the literature and generated the
-Lean proofs and computational tests.
+\newpage
+\section{Finite searches and verification}
+\paragraph{All double-occurrence targets.}
+Increasing relabeling preserves both maps. Positive hare count forces the
+two maxima to be final. On $q$ letters this leaves
+$(2q-2)!/2^{q-1}$ normalized targets to test. We found the following
+numbers of distinct positive diagonal values, counted separately for each
+alphabet size.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$q$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+Values & 1 & 0 & 0 & 0 & 2 & 10 & 35 & 111\\
+\bottomrule
+\end{tabular}
+\end{center}
+Across these 688,680,818 targets no diagonal value was prime. In particular,
+a witness for $(5,5)$ would have length at least 18.
+
+\paragraph{Middle blocks.}
+Theorem~\ref{middle} permits a different search. Since $T(B)>0$, the
+last letter of $B$ is a maximum. Enumerate prefixes of length $k$ on
+$r$ ranks by repeating a singleton or inserting a new rank. The last
+letter can be fresh or repeat a singleton maximum. With $d=k-r$ doubled
+ranks this gives
+\[
+ \frac{k!}{2^d}\left(\binom{r}{d}+\binom{r-1}{d}\right)
+\]
+candidates for $r\ge1$, and one for the empty prefix.
+Through $|B|=12$ these counts sum to 1,806,336,383. We found no prime
+$D_H(B)=T(B)$. This restriction applies only to the separated case.
+The prime diagonal question remains open in this work.
+
+\paragraph{Checks and scope.}
+The searches use the binary recursion in Section~2 on every interval.
+The count for a fixed target is bounded by the number of ordered binary
+tree shapes since the output fixes the labels in postorder. The largest
+interval has length 16, so 64-bit counts suffice. The searches are
+computational evidence. Lean~4.29.0 checks the construction, optimal scale,
+density limit and the factor argument of Theorem~\ref{middle}. For the
+density limit Lean uses Mathlib's Chebyshev bound on $\pi(N)$ in place
+of the elementary sieve. The formalization takes the binary rules as its
+specification. OpenAI Codex proposed arguments, drafted text, searched
+the literature and generated the Lean proofs and tests.
 
 \begin{thebibliography}{9}\small
 \bibitem{DK} C. Defant and N. Kravitz, \emph{Stack-sorting for words},
@@ -408,6 +463,6 @@ Lean proofs and computational tests.
 \bibitem{He} Z. He, \emph{Fertility and two-pass sorting of repeated-letter words},
 \href{https://doi.org/10.5281/zenodo.24665846}{Zenodo preprint, November 30, 2026}.
 \bibitem{R} R. Rompich, \emph{Stack-sorting fertilities of uniform words},
-\href{https://github.com/RudiksChess/stack-sorting-fertility/tree/ef4b10c9fc8605f5471339567969b3abc9f3d580}{GitHub preprint and Lean sources, revision ef4b10c (2026)}.
+\href{https://github.com/RudiksChess/stack-sorting-fertility/tree/3f9ad41ff591049e64f164c81aa51710a9962557}{GitHub preprint and Lean sources, revision 3f9ad41 (2026)}.
 \end{thebibliography}
 \end{document}

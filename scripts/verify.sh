@@ -18,5 +18,9 @@ if found!=expected:
 PY
 python3 scripts/check.py
 python3 scripts/obstruction.py
-(cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
-if grep -E 'Warning:|Overfull|Missing character:' paper/main.log; then exit 1; fi
+python3 scripts/verify-diagonal.py
+python3 scripts/check-middle.py
+python3 scripts/preprint.py --check
+if [[ "${1:-}" != "--core" ]]; then
+  bash scripts/verify-density.sh
+fi
