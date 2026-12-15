@@ -1,0 +1,15 @@
+name = "joint_density"
+version = "0.1.0"
+defaultTargets = ["Density"]
+
+[[require]]
+name = "joint_fertility"
+path = ".."
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "1a37cd3c8e618022c5e78dee604c75c3c946a681"
+
+[[lean_lib]]
+name = "Density"
