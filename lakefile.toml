@@ -1,0 +1,12 @@
+name = "joint_fertility"
+version = "0.1.0"
+defaultTargets = ["Joint"]
+
+[[require]]
+name = "uniform_fertility"
+git = "https://github.com/RudiksChess/stack-sorting-fertility.git"
+rev = "ef4b10c9fc8605f5471339567969b3abc9f3d580"
+
+[[lean_lib]]
+name = "Joint"
+globs = ["Joint", "Joint.+"]

@@ -1,0 +1,413 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.08in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{titling}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{164E57}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Joint stack-sorting fertilities of double-occurrence words},
+  pdfauthor={Rudik Rompich},
+  pdfsubject={Combinatorics on words and formal verification},
+  pdfkeywords={stack-sorting, uniform words, fertility, Lean 4}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Joint stack-sorting fertilities}
+\fancyhead[R]{\small Rudik Rompich}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Hare}{\mathsf{H}}
+\newcommand{\Tor}{\mathsf{T}}
+\newcommand{\NN}{\mathbb{N}_0}
+\newcommand{\goal}[1]{\noindent\textbf{Goal.} #1\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\title{\bfseries\LARGE Joint stack-sorting fertilities of double-occurrence words}
+\author{Rudik Rompich\\[3pt]
+  \small Applied Mathematics, Universidad del Valle de Guatemala\\
+  \small Guatemala City, Guatemala\\
+  \small\href{mailto:rom19857@uvg.edu.gt}{\texttt{rom19857@uvg.edu.gt}}}
+\date{\small Research draft, December 2026}
+\begin{document}
+\begingroup
+\setlength{\droptitle}{-1.6em}
+\maketitle
+\endgroup
+\begin{abstract}
+For a word $w$, let $H(w)$ and $T(w)$ count its preimages under the
+hare and tortoise maps of Defant and Kravitz. We study both counts on
+the same word, requiring each letter to appear exactly twice.
+For $r,p\ge2$ we realize $(rp,b)$ for every $b\ge r+4$. We also realize
+$(2p,4)$ for every $p\ge2$. Consequently every positive integer pair
+is attainable after scaling by four, every composite integer occurs
+on the diagonal, and the joint spectrum has density one in squares.
+We prove that four is the least universal positive integer scale by
+comparing ascents and descents. The construction and its scaling
+and diagonal consequences are formalized in Lean~4.
+\end{abstract}
+
+\section{One word, two counts}
+A word is a finite string of natural numbers. A double-occurrence word,
+also called a $2$-uniform word, contains each of its letters exactly twice.
+Write $P_2^+$ for the nonempty such words. We study
+\[
+  \mathcal J=\{(H(w),T(w))\mid w\in P_2^+\}.
+\]
+Defant and Kravitz~\cite[Question 5.4]{DK} asked for the two projections.
+Zixuan He~\cite[Theorem 1]{He} proved that each projection contains all
+nonnegative integers. The later manuscript~\cite{R} treats arbitrary
+fixed multiplicity and the coordinate axes. Here the two counts must
+be prescribed on a single target.
+
+\begin{theorem}\label{rows}
+For integers $r,p\ge2$ the following pairs belong to $\mathcal J$.
+\[
+ (rp,b)\quad\text{for every integer } b\ge r+4,
+ \qquad (2p,4).
+\]
+\end{theorem}
+\begin{theorem}\label{scale}
+The least positive integer $c$ such that $(ca,cb)\in\mathcal J$ for
+all positive integers $a,b$ is $4$.
+\end{theorem}
+
+The construction uses a repeated maximum in two different ways.
+Hare forces a cut between its two separated copies. Tortoise
+allows additional cuts whose total weight we can choose.
+A final block supplies every missing letter without changing either
+count. Sections~2--4 give the construction. Sections~5--6 establish
+the lower bound on $c$.
+
+\newpage
+\section{Counting cuts}
+We use the inverse splits at maxima from~\cite[Section 2]{He}.
+The interaction of a separated pair and a terminal pair will let
+us control the two counts simultaneously.
+Write $\epsilon$ for the empty word and $xy$ for concatenation.
+For either sorting map $S$, set $S(\epsilon)=\epsilon$. In a nonempty
+input choose the first occurrence of its maximum $m$ for hare, or the
+last for tortoise. Writing the input as $u m v$, put
+\[
+ S(u m v)=S(u)S(v)m .
+\]
+This binary form of~\cite[Definition 1.1]{DK} follows by peeling off
+one maximum at a time. More explicitly, if $A_0mA_1m\cdots mA_j$
+has $j$ copies of $m$ and every $A_i$ lies strictly below $m$, the
+respective outputs are
+\[
+ \Hare(A_0)\cdots\Hare(A_j)m^j,\qquad
+ \Tor(A_0)\Tor(A_1)m\prod_{i=2}^j(\Tor(A_i)m).
+\]
+The product concatenates in increasing index order. These equations
+preserve multiplicities by induction, so the inverse sets are finite.
+A nonempty output ends in a maximum. Every constant word, including
+$\epsilon$, has exactly one preimage for either map.
+
+For $F=H$ or $T$ define the binary cut count
+\[
+ D_F(w)=\sum_{uv=w} F(u)F(v).
+\]
+Empty pieces are allowed. Each cut fixes output lengths and therefore
+input lengths. The pivot determines the two input pieces uniquely,
+so distinct choices give distinct inputs. In particular, if $m$ exceeds
+all letters of $w$, then
+\begin{equation}\label{max}
+ F(wm)=D_F(w),\quad T(wmm)=D_T(w),\quad
+ H(wmm)=\sum_{uvw'=w} H(u)H(v)H(w').
+\end{equation}
+For two consecutive final maxima, the last tortoise piece must be empty.
+Hare allows all three pieces independently.
+
+\begin{lemma}\label{gap}
+Suppose $U,V$ lie below $m$ and $V$ is nonempty. Then
+\begin{align*}
+ H(UmVm)&=0,& T(UmVm)&=D_T(U)T(V),\\
+ D_H(UmVm)&=D_H(U)D_H(V).
+\end{align*}
+If $W$ is nonempty and lies below $m$, then
+$D_F(UmW)=D_F(U)F(W)$.
+\end{lemma}
+\begin{proof}
+Hare groups the maxima at the end. For tortoise the first two
+outputs split $U$ and the third gives $V$. In a hare binary cut of
+$UmVm$, a cut before the first $m$ leaves separated maxima on the
+right. A cut strictly inside $V$ or just after it leaves the left
+piece ending below its maximum. An endpoint cut contributes zero.
+Only $Um\mid Vm$ remains. Finally, for $UmW$ the piece containing $m$
+must end there, forcing $Um\mid W$. Apply~\eqref{max}.
+\end{proof}
+
+\newpage
+\section{Choosing the two counts}
+Call a nonempty word $Q$ a block of parameter $s$ if
+\[
+       H(Q)=T(Q)=1,\qquad D_H(Q)=D_T(Q)=s.
+\]
+\begin{lemma}\label{block}
+For every integer $s\ge2$ such a block exists, with no letter used
+more than twice. Any prescribed nonempty odd number of distinct
+letters can be arranged into a block using each once. For an even
+number, possibly zero, one can do this after adding two copies of a
+fresh smaller letter.
+\end{lemma}
+\begin{proof}
+A single letter has parameter two and a double letter has parameter
+three. If $Q$ has parameter $s$, all its letters lie below $x$, and
+$x<y$, then $xQy$ has parameter $s+2$. Indeed,
+$F(xQy)=D_F(xQ)=F(Q)=1$ by Lemma~\ref{gap}. In $D_F(xQy)$ the
+endpoint cuts contribute one each. Among interior cuts only the cut
+after $x$ can contribute, with weight $F(Qy)=s$. This gives all
+parameters by induction. For a prescribed alphabet, start with its
+smallest letter in the odd case or the fresh doubled minimum in the
+even case. Take the remaining letters two at a time in increasing
+order as $x,y$.
+\end{proof}
+
+\begin{lemma}\label{outer}
+Let $A,B,C$ lie below $v<n$, with $B,C$ nonempty. For
+$w=AvBvCnn$ one has
+\[
+ H(w)=D_H(A)D_H(B)H(C),\qquad T(w)=D_T(A)T(B)T(C).
+\]
+\end{lemma}
+\begin{proof}
+In the ternary cut of $AvBvC$ for hare, both occurrences of $v$
+must end their respective pieces. No piece can contain both separated
+maxima. Since $C$ is nonempty the only possible division of positive
+weight is $Av\mid Bv\mid C$. For tortoise the cut must follow the
+second $v$, as any other cut leaves some piece ending below its maximum.
+Use Lemma~\ref{gap} on $AvBv$ and~\eqref{max} on the two hare pieces.
+\end{proof}
+
+\paragraph{Completing the multiplicities.}
+Suppose $AB$ uses positive letters at most twice each.
+Let $C$ be the block from Lemma~\ref{block} on the letters occurring
+once in $AB$, using two zeroes when their number is even. This gives
+a nonempty $C$ with both counts one. It also ensures that
+$AvBvCnn$ is double-occurrence when $v,n$ are fresh maxima.
+Thus for any block $B$ of parameter $p$ on a disjoint alphabet the
+task reduces to arranging
+\begin{equation}\label{goal}
+                    D_H(A)=r,\qquad D_T(A)=b .
+\end{equation}
+In particular $B$ multiplies only the first count.
+
+\newpage
+\section{Construction and consequences}
+\begin{proof}[Proof of Theorem~\ref{rows}]
+Suppose $b\ge r+4$. Choose blocks $R,X,B$ of respective parameters
+$s=b-r-2$, $r$, $p$. Use disjoint positive alphabets and fresh
+letters $z,m$ with $R<z<X<m<B$ in the sense of strict comparison
+of all letters. Put $Y=zR$ and $A=YmXm$. Lemma~\ref{gap} gives
+$D_F(Y)=F(R)=1$ and hence $D_H(A)=r$.
+
+\smallskip\noindent\textbf{Tortoise cuts.}
+The following table lists every potentially nonzero term.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cut & Reason & Weight\\
+\midrule
+$\epsilon\mid A$ & $T(A)=D_T(Y)T(X)$ & $1$\\
+$z\mid RmXm$ & $T(RmXm)=D_T(R)T(X)$ & $s$\\
+$Ym\mid Xm$ & $T(Ym)T(Xm)=D_T(Y)D_T(X)$ & $r$\\
+$A\mid\epsilon$ & $T(A)=1$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every other proper prefix ends either within $R$ below $z$, or within
+$X$ below $m$. Thus $D_T(A)=s+r+2=b$, as required
+in~\eqref{goal}. Complete the word as in Section~3.
+
+For the second assertion choose $A=212$. Here $D_H(A)=2$ by
+Lemma~\ref{gap} with $U=\epsilon$. For tortoise the endpoints give one
+each, $2\mid12$ gives two, and $21\mid2$ gives zero. Hence $D_T(A)=4$.
+Take $B$ of parameter $p$ above $2$ and complete as before.
+\end{proof}
+
+\paragraph{Example.}
+For $(r,p,b)=(2,3,6)$ take $R=1$, $z=2$, $X=3$, $m=5$, $B=44$.
+Then $A=21535$ and $C=213$ uses the missing copies of $1,2,3$.
+The word $21535\,6\,44\,6\,213\,77$ has pair $(6,6)$.
+Here $B$ is below $m$, which is harmless since it only has to be
+disjoint from $A$ and below $v$.
+
+\begin{corollary}\label{positive}
+Every pair $(4a,4b)$ with $a,b\ge1$ occurs. In particular all positive
+rational numbers occur as $H(w)/T(w)$. Every composite $d$ occurs
+on the diagonal $(d,d)$.
+\end{corollary}
+\begin{proof}
+Use $r=2$, $p=2a$. For $b=1$ use the second assertion of
+Theorem~\ref{rows}, and for $b\ge2$ use $4b\ge6$. For the diagonal
+write $d=rp$ with $2\le r\le p$. If $r=2$ and $p=2$ use $(4,4)$.
+Otherwise $r(p-1)\ge4$, so $d\ge r+4$.
+\end{proof}
+
+\newpage
+\section{A restriction from the tortoise map}
+The lower bound on the scale uses the balance
+\[
+ \delta(w)=\#\{i:w_i<w_{i+1}\}-\#\{i:w_i>w_{i+1}\}.
+\]
+Equal adjacent letters contribute zero. For distinct letters, balance
+zero is the extremal descent condition in the characterization of
+uniquely sorted permutations by Defant, Engen and Miller~\cite{DEM}.
+Here we need an implication for words with repetitions.
+
+\begin{lemma}\label{tbound}
+If $T(w)>0$ then $\delta(w)\ge0$. If also $\delta(w)=0$ then
+$T(w)=1$ and every nonempty prefix $P$ satisfies $\delta(P)\le0$.
+\end{lemma}
+\begin{proof}
+Induct on the length. The empty word and single letters satisfy all
+assertions. For a positive contribution write $w=UVm$, using the
+binary rule at the last maximum in the input. Thus $T(U),T(V)>0$,
+$U$ lies weakly below $m$, and $V$ lies strictly below $m$.
+
+\smallskip\noindent\textbf{Case $V=\epsilon$.}
+Appending $m$ adds either zero or one to $\delta(U)$. Equality
+requires $\delta(U)=0$ and the last letter of $U$ to be $m$.
+The penultimate letter of $w$ then forces $V$ empty in every valid
+decomposition, since a nonempty $V$ ends strictly below $m$.
+Consequently $T(w)=T(U)=1$, and the prefix claim follows from
+induction on $U$.
+
+\smallskip\noindent\textbf{Case $V\ne\epsilon$.}
+If $U$ is empty, the final ascent adds one to $\delta(V)$.
+Otherwise let $e\in\{-1,0,1\}$ record the comparison from the end
+of $U$ to the start of $V$. Then
+\[
+ \delta(w)=\delta(U)+\delta(V)+e+1\ge0.
+\]
+For equality we must have $e=-1$ and
+$\delta(U)=\delta(V)=0$. Every prefix contained in $U$ has
+nonpositive balance by induction. Every prefix $UV'$ with $V'$ a
+nonempty prefix of $V$ has balance $-1+\delta(V')\le-1$.
+This proves the prefix assertion including the final step back to zero.
+
+\smallskip\noindent\textbf{Uniqueness of the cut.}
+In this last equality case the penultimate letter is strictly below
+$m$, so every valid cut has nonempty right piece. Its left piece is
+also nonempty and has balance zero by the same calculation.
+But $U$ is the longest proper prefix of balance zero, as every
+subsequent proper prefix has negative balance. This characterizes $U$
+independently of the cut. There is only one cut and its weight is
+$T(U)T(V)=1$ by induction.
+\end{proof}
+
+\newpage
+\section{Small hare counts and the least scale}
+Call a word admissible here if its hare count is positive. We need two
+facts about adjoining words. An admissible nonempty word stays admissible
+after deleting its first letter. Also, if $U,V$ are nonempty admissible
+words and the last letter of $U$ is at most the first of $V$, then
+$UV$ is admissible. For strict inequality $H(UV)\ge2$.
+
+\begin{proof}[Proof of the two facts]
+Recursively expand a positive hare term. A node labelled $y^j$ has
+$j+1$ ordered slots for smaller words and outputs those words followed
+by $y^j$. An empty slot contributes the empty word. The first nonempty
+leaf in this traversal outputs the initial $y^j$ of that leaf.
+Deleting its first letter shortens the leaf or removes it, leaving the
+other slots in place. For concatenation, let this leaf belong to $V$.
+If $U$ ends below $y$, put $U$ into either the first or last leaf slot.
+These choices give distinct inputs by the unique splitting at maxima.
+If $U$ ends in $y$, expand its terminal root run by $j$ copies
+and add $j$ empty slots. This replaces the leaf by $Uy^j$.
+All ancestor bounds hold because all letters used are at most $y$.
+\end{proof}
+
+\begin{lemma}\label{hbound}
+For multiplicities at most two, $H(w)=1$ implies $\delta(w)\le0$,
+and $1\le H(w)\le3$ implies $\delta(w)\le1$. When $w\in P_2^+$
+uses at least two letters, both bounds improve by one.
+\end{lemma}
+\begin{proof}
+Induct on length for the two general bounds. Constant words satisfy
+both. Otherwise choose a positive hare term at the maximum. Write $d$
+for the number of nonempty children. Their counts multiply and their
+positions in the two or three slots give distinct terms.
+
+\smallskip\noindent\textbf{One child.}
+There are at least two placements. Its count must be one, so appending
+the root run gives balance at most one. With three slots and child
+length at least two, splitting off its first letter gives a fourth term.
+A double-occurrence nonconstant word always has at least two letters
+below its maximum, counted with multiplicity.
+
+\smallskip\noindent\textbf{Two children.}
+In two slots an ascending boundary gives two merged placements
+of weight at least two each, impossible. A level boundary
+permits both merged placements, so the original child counts must both
+be one. A descent cancels the final ascent. At most one child can have
+count above one. These give both general bounds. In three slots, three
+placements already exhaust the budget. Both counts are one, and a
+nondescending boundary would allow merging. Thus the balance is at most zero.
+
+\smallskip\noindent\textbf{Three children.}
+Any nondescending boundary allows merging, giving three extra
+placements. Both boundaries must descend. The final ascent recovers
+one unit. Since two counts above one would have product at least
+four, the sum of the child balances is at most one. If $H(w)=1$,
+that sum is at most zero. The bounds follow since a doubled maximum has three slots.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{scale}]
+Corollary~\ref{positive} gives sufficiency. Suppose
+$w\in P_2^+$ and $1\le H(w)\le3$ with $T(w)>0$.
+For a constant target $T(w)=1$. Otherwise Lemmas~\ref{tbound}
+and~\ref{hbound} force balance zero and $T(w)=1$.
+Hence $(c,2c)$ is impossible for $c=1,2,3$.
+\end{proof}
+
+\section{How much of the spectrum is covered?}
+\begin{corollary}
+The proportion of pairs in $\{1,\ldots,N\}^2$ belonging to
+$\mathcal J$ tends to one as $N\to\infty$.
+\end{corollary}
+\begin{proof}
+Every composite $a\le N$ has a factorization $a=rp$ with
+$2\le r\le\sqrt N$ and $p\ge2$. Its row misses at most
+$\sqrt N+3$ entries by Theorem~\ref{rows}. Writing $\pi(N)$ for
+the number of primes up to $N$, the missing fraction is at most
+\[
+ \frac{1+\pi(N)}{N}+\frac{\sqrt N+3}{N}.
+\]
+For completeness, fix $L$ and use the product $M$ of primes up to $L$.
+In each complete interval of $M$ consecutive integers the fraction
+coprime to $M$ is $\prod_{p\le L}(1-1/p)$ by the Chinese remainder
+theorem. Apart from primes at most $L$, every prime is among these
+residues. Thus $\pi(N)/N$ is at most this product plus $(M+L)/N$.
+The reciprocal product dominates $\sum_{j=1}^L 1/j$ by expanding
+the geometric series and using unique factorization.
+First let $N$ tend to infinity and then $L$ tend to infinity.
+\end{proof}
+
+\paragraph{Open direction.}
+The construction leaves the prime rows largely unresolved.
+For which primes $\ell\ge5$ can one realize $(\ell,\ell)$?
+
+\paragraph{Verification and tool use.}
+Lean 4.29.0 checks Theorem~\ref{rows} and Corollary~\ref{positive}
+using the declarations \code{composite\_row}, \code{low\_row}, \code{scaled},
+\code{rational\_ratio} and \code{composite\_diagonal}, in the namespace
+\code{Joint} for the maps in~\cite{R}. The lower bound and density argument are written
+proofs only. OpenAI Codex proposed the constructions and arguments,
+drafted the manuscript, searched the literature and generated the
+Lean proofs and computational tests.
+
+\begin{thebibliography}{9}\small
+\bibitem{DK} C. Defant and N. Kravitz, \emph{Stack-sorting for words},
+\href{https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p051.pdf}{Australas. J. Combin. \textbf{77} (2020), 51--68}.
+\bibitem{DEM} C. Defant, M. Engen and J. A. Miller,
+\emph{Stack-sorting, set partitions, and Lassalle's sequence},
+\href{https://doi.org/10.1016/j.jcta.2020.105275}{J. Combin. Theory Ser. A \textbf{175} (2020), 105275}.
+\bibitem{He} Z. He, \emph{Fertility and two-pass sorting of repeated-letter words},
+\href{https://doi.org/10.5281/zenodo.24665846}{Zenodo preprint, November 30, 2026}.
+\bibitem{R} R. Rompich, \emph{Stack-sorting fertilities of uniform words},
+\href{https://github.com/RudiksChess/stack-sorting-fertility/tree/ef4b10c9fc8605f5471339567969b3abc9f3d580}{GitHub preprint and Lean sources, revision ef4b10c (2026)}.
+\end{thebibliography}
+\end{document}

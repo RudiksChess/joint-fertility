@@ -1,0 +1,15 @@
+{"version": "1.1.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/RudiksChess/stack-sorting-fertility.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "ef4b10c9fc8605f5471339567969b3abc9f3d580",
+   "name": "uniform_fertility",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "ef4b10c9fc8605f5471339567969b3abc9f3d580",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "joint_fertility",
+ "lakeDir": ".lake"}
